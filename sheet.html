@@ -1,0 +1,36 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>डेमो शीट छापें · Mitti Mitra</title>
+<style>body{font-family:"Noto Sans Devanagari",system-ui,sans-serif;background:#f3efe4;color:#1a1915;margin:0;padding:1rem;text-align:center}
+h1{font-size:1.2rem;margin:.4rem 0}p{margin:.3rem auto;max-width:34rem;font-size:.95rem}
+.b{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:.8rem 0}
+button{font:inherit;padding:.6rem 1rem;border:2px solid #1a1915;border-radius:.6rem;background:#fff;cursor:pointer}
+button.on{background:#99441d;color:#fff}canvas{width:100%;max-width:900px;height:auto;border:1px solid #bbb;background:#fff}
+@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff;padding:0}.no{display:none}canvas{border:0;max-width:none;width:100%}}</style></head><body>
+<div class="no"><h1>डेमो शीट (सिर्फ़ उदाहरण, असली मिट्टी जाँच नहीं)</h1>
+<p>नीचे से टेस्ट पैड का pH चुनें, फिर छापें। पूरी शीट एक साथ, एक जैसी रोशनी में, सीधी रखकर फोटो लें।</p>
+<div class="b" id="b"></div><div class="b"><button onclick="print()">छापें</button></div></div>
+<canvas id="c"></canvas>
+<script>
+const MM_SHEET={W:1200,H:900,card:[0.10,0.28],sw:[0.28,0.28,0.11],pads:[4,5,6,7,8,9],test:[0.50,0.74],
+ colors:[[225,90,60],[235,140,60],[230,200,70],[150,190,80],[70,160,110],[60,120,160]]};
+function mmDrawSheet(c,testPh){
+  const S=MM_SHEET;c.width=S.W;c.height=S.H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,S.W,S.H);x.strokeStyle='#1a1915';x.lineWidth=6;x.strokeRect(10,10,S.W-20,S.H-20);
+  x.fillStyle='#000';x.font='bold 40px sans-serif';x.fillText('EXAMPLE - printed demo, not a real soil test',40,80);x.fillStyle='#99441d';x.font='26px sans-serif';x.fillText('Mitti Mitra · मिट्टी मित्र  |  concept prototype',40,168);x.fillStyle='#000';
+  x.font='28px sans-serif';x.fillText('Frame this whole sheet in the photo. Same light on all of it.',40,125);
+  const box=(p,col,lab)=>{const w=120,px=p[0]*S.W-w/2,py=p[1]*S.H-w/2;x.fillStyle=col;x.fillRect(px,py,w,w);x.strokeStyle='#000';x.lineWidth=3;x.strokeRect(px,py,w,w);
+    x.fillStyle='#000';x.font='26px sans-serif';x.textAlign='center';x.fillText(lab,p[0]*S.W,py+w+34);x.textAlign='left'};
+  box(S.card,'rgb(128,128,128)','grey card');
+  S.pads.forEach((ph,i)=>box([S.sw[0]+S.sw[2]*i,S.sw[1]],'rgb('+S.colors[i]+')','pH '+ph));
+  // test pad: colour for given pH by interpolation
+  const t=testPh==null?6.4:testPh,i=Math.max(0,Math.min(4,Math.floor(t-4))),f=t-4-i;
+  const col=S.colors[i].map((v,k)=>Math.round(v+(S.colors[i+1][k]-v)*f));
+  box(S.test,'rgb('+col+')','TEST pad');
+  return x;
+}
+
+const c=document.getElementById('c'),b=document.getElementById('b');
+function show(ph){mmDrawSheet(c,ph);[...b.children].forEach(x=>x.classList.toggle('on',+x.dataset.ph===ph))}
+[5.2,6.5,7.4,8.3].forEach(ph=>{const x=document.createElement('button');x.textContent='pH '+ph;x.dataset.ph=ph;x.onclick=()=>show(ph);b.appendChild(x)});
+show(6.5);
+</script></body></html>
+
